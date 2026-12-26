@@ -25,7 +25,7 @@ test('every scroll followed by a tap accepts a mid-scroll tap', () => {
   });
 });
 test('Safari tracking warning is the short keep-once note', () => {
-  assert.equal(stages[0].steps.find(s => s.after).warn, '「サイト越えトラッキングを防ぐ」は一度設定すれば保持されるため、毎回確認する必要はありません。');
+  assert.equal(stages[0].steps.find(s => s.after).warn, '一度オフにすれば、毎回の確認は不要です。');
 });
 function rect(r, label) {
   assert.ok(Array.isArray(r) && r.length === 4 && r.every(Number.isFinite), label);
@@ -138,5 +138,20 @@ test('one screen asks for one thing: a tap step has no check boxes', () => {
 });
 test('FX banners have no colored squares', () => {
   assert.doesNotMatch(source, /🟥|🟦/);
+});
+
+test('text stays short enough to see at a glance', () => {
+  const plain = v => String(v || '').replace(/<[^>]+>/g, '');
+  for (const st of stages) {
+    if (st.hidden) continue;
+    st.steps.forEach((s, i) => {
+      const at = st.id + ':' + (i + 1);
+      for (const v of [s, s.android || {}]) {
+        if (v.text) assert.ok(plain(v.text).length <= 40, at + ' text: ' + plain(v.text));
+        if (v.sub) assert.ok(plain(v.sub).length <= 60, at + ' sub: ' + plain(v.sub));
+        if (v.warn) assert.ok(v.warn.split('\n').length <= 2 && v.warn.length <= 70, at + ' warn: ' + v.warn);
+      }
+    });
+  }
 });
 console.log(checks + ' data checks passed');
