@@ -69,8 +69,7 @@ const STAGES = [
         target: { from: 29, ys: [null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,1147,1124,1099,1086,1070,1061,1048,1041,1031,1025,1020,1016,1012,1010,1042,1061,1075,1083,1088,1090,1091,1092,1092] } },
       { type: 'tap', img: 'safari-ck-195', text: '「詳細」をタップ', rect: [24, 1092, 542, 80] },
       { type: 'tap', img: 'safari-ck-225', after: 'safari-ck-345', text: '「すべてのCookieをブロック」をオフにしてください', rect: [30, 495, 538, 78] },
-      { type: 'info', img: 'safari-ck-345', card: 'top', next: '確認しました', marks: [[24, 890, 546, 70]], text: '「JavaScript」がオンになっていることを確認してください' },
-      { type: 'info', img: 'safari-ck-345', card: 'top', text: '設定完了',
+      { type: 'info', img: 'safari-ck-345', card: 'top', next: '確認しました', marks: [[24, 890, 546, 70]], text: '「JavaScript」がオンになっていることを確認してください',
         warn: 'iOSは常に最新にしておいてください。' },
     ],
   },
@@ -120,7 +119,7 @@ const STAGES = [
     lead: 'Androidの方が申し込みの前に行う設定',
     steps: [
       { type: 'info', text: 'Androidの方は「Chrome」を使います',
-        sub: 'iPhone向けの準備編の代わりに、Chromeの設定をします。' },
+        sub: 'iPhone向けの準備編の代わりに、Chromeを設定します。<br>このあとはiPhoneの画面ですが、同じ流れで進めます。' },
       { type: 'tap', img: 'an-home', banner: { text: '⚙️ ① Cookieの設定' }, text: '「Chrome」を開いてください', rect: [180, 531, 86, 84],
         traps: [{ rect: [61, 1151, 86, 86], msg: 'スマホの設定ではなく、Chromeを開いてください' }] },
       { type: 'tap', img: 'an-chrome', text: '右上の「︙」をタップ', rect: [526, 68, 56, 56] },
@@ -158,7 +157,6 @@ const STAGES = [
         choices: [{ label: '❌ 入れていない', ok: true },
           { label: '⭕ 入れている', title: '⚠️ 申し込みのたびにオフにしてください', say: '入れたままだと、ポイントが反映されないおそれがあります。' }],
         review: 'コンテンツブロッカー（広告ブロッカー）を入れている場合は、申し込みのたびにオフにします。' },
-      { type: 'info', text: '設定完了', sub: 'このあとはiPhoneの画面で説明しますが、同じ流れで進めてください。' },
     ],
   },
   {
