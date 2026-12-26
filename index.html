@@ -127,9 +127,6 @@
   /* 画面の端の近くでは、吹き出しが画面からはみ出さないよう端にそろえる */
   #target.hint.edge-l::after { left: 0; transform: none; }
   #target.hint.edge-r::after { left: auto; right: 0; transform: none; }
-  /* 押してはいけない場所(traps)は、最初から赤い × で見せる */
-  .mark.ng { outline: 3px dashed var(--warn); outline-offset: 2px; background: rgba(229, 38, 58, .12); display: grid; place-items: center; }
-  .mark.ng::before { content: '✕'; color: var(--warn); font-size: 28px; font-weight: 900; line-height: 1; text-shadow: 0 0 4px #fff, 0 0 8px #fff; }
   @keyframes pulse { 50% { box-shadow: 0 0 0 12px rgba(255, 138, 0, .3) } }
   /* 上にスワイプの案内 */
   #swipe { position: absolute; left: 50%; top: 62%; font-size: 54px; margin-left: -27px; display: none; pointer-events: none; animation: swipe 1.3s ease-in-out infinite; }
@@ -453,13 +450,12 @@
       const down = below || bare || y < 60;
       const covered = marks.some((m, j) => j !== i && hits([x, down ? y + h : y - L, w, L], m));
       return box('mark check' + (bare ? ' bare' : '') + (down ? ' below' : ''), [x, y, w, h], covered ? '' : s.markLabel || '確認');
-    }).join('') + (s.alts || []).map(r => box('mark pulse', r)).join('') +
-      (s.type === 'tap' ? (s.traps || []).map(t => box('mark ng', t.rect)).join('') : '');
+    }).join('') + (s.alts || []).map(r => box('mark pulse', r)).join('');
   }
 
   // 説明の窓が、押す場所・確認の枠(上に付く札も含む)に重ならない位置を選ぶ。画面が小さくて入らないときは窓を小さくする
   function avoidBoxes(s) {
-    const rects = [...(s.marks || []), ...(s.alts || []), ...(s.rect ? [s.rect] : []), ...(s.type === 'tap' ? (s.traps || []).map(t => t.rect) : [])];
+    const rects = [...(s.marks || []), ...(s.alts || []), ...(s.rect ? [s.rect] : [])];
     if (!rects.length) return;
     const labeled = Boolean(s.marks?.length || s.rect); // 確認の枠・押す場所には札(吹き出し)が付くので、その分も避ける
     const H = shot.clientHeight, f = 1280 / H, m = 6 * f;
@@ -521,7 +517,7 @@
     const rect = activeRect();
     const s = stage.steps[si];
     const below = target.classList.contains('below') && s.type === 'tap';
-    // 吹き出しの真上に「押してはいけない場所」があるときは、吹き出しを下に出す
+    // 吹き出しの真上に押し間違えやすい場所(traps)があるときは、そこを隠さないよう吹き出しを下に出す
     const ngAbove = rect && s.type === 'tap' && (s.traps || []).some(({ rect: [tx, ty, tw, th] }) =>
       tx < rect[0] + rect[2] && rect[0] < tx + tw && ty < rect[1] && ty + th > rect[1] - 60);
     target.className = (rect && stage.guide && s.guide !== false ? 'hint' : '') + (rect && (rect[1] < 60 || below || ngAbove) ? ' below' : '') +

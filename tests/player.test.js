@@ -242,15 +242,14 @@ for (let i = 0; i < count; i++) {
   ctx.location.search = ''; run('home()'); assert.equal(node('admin').hidden, true);
   console.log('PASS admin panel lists a URL for each stage');
 }
-// 押してはいけない場所(traps)は最初から赤い×の枠で見せ、押す場所には吹き出しを付ける(画面の端では端にそろえる)
+// 押す場所には吹き出しを付ける(画面の端では端にそろえる)
 {
   run(`start(STAGES.findIndex(s => s.id === 'safari')); si = 1; step()`);
-  const traps = run('stage.steps[1].traps').length;
-  assert.equal((node('marks').innerHTML.match(/class="mark ng/g) || []).length, traps);
+  assert.doesNotMatch(node('marks').innerHTML, /mark ng/);
   assert.match(node('target').className, /hint/); assert.match(node('target').className, /edge-l/);
   run(`start(STAGES.findIndex(s => s.id === 'moppy-register')); si = stage.steps.findIndex(s => s.img === 'mp-top'); step()`);
   assert.match(node('target').className, /below/); // 真上にNGの枠があるので、吹き出しは下に出す
-  console.log('PASS NG boxes and the tap bubble');
+  console.log('PASS tap bubble');
 }
 // 対象外の答えを選ぶと、案内のあとステージを終える(そのあとの手順は出さない)
 {
