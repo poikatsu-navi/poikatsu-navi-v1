@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f1b3d">
+<title>ポイ活ナビ 2</title>
+<style>
+  :root {
+    --bg: #0f1b3d; --bg2: #1d3272; --ink: #14213d; --sub: #5b6680; --accent: #ff8a00;
+    --warn: #e5263a; --ok: #17a673; --blue: #1f8bff; --line: #e3e8f2; --card: #fff;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body {
+    background: linear-gradient(170deg, var(--bg), var(--bg2)) fixed; color: #fff;
+    font-family: "Hiragino Sans", "Yu Gothic UI", "Meiryo", sans-serif;
+    overscroll-behavior: none; user-select: none; -webkit-user-select: none;
+  }
+  button { font: inherit; color: inherit; border: 0; cursor: pointer; background: none; }
+  .view { display: none; min-height: 100dvh; }
+  .view.on { display: flex; flex-direction: column; }
+
+  /* ===== ホーム ===== */
+  #home { max-width: 520px; margin: 0 auto; padding: calc(20px + env(safe-area-inset-top)) 18px 40px; gap: 16px; }
+  .top { display: flex; align-items: center; gap: 10px; }
+  .top h1 { font-size: 20px; font-weight: 900; flex: 1; }
+  .top h1 small { font-size: 12px; font-weight: 700; opacity: .7; margin-left: 4px; }
+  #device { display: flex; background: rgba(255, 255, 255, .12); border-radius: 999px; padding: 3px; }
+  #device button { padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 900; opacity: .7; }
+  #device button.on { background: #fff; color: var(--ink); opacity: 1; }
+  .meter { display: flex; align-items: center; gap: 12px; }
+  .meter b { font-size: 15px; white-space: nowrap; } .meter b em { font-style: normal; font-size: 24px; color: var(--accent); }
+  .bar { flex: 1; height: 10px; background: rgba(255, 255, 255, .18); border-radius: 99px; overflow: hidden; }
+  .bar i { display: block; height: 100%; background: var(--accent); border-radius: 99px; transition: width .4s; }
+  /* 次のミッション(一番大きく) */
+  #next { background: var(--card); color: var(--ink); border-radius: 22px; padding: 18px; text-align: left; display: flex; flex-direction: column; gap: 6px; box-shadow: 0 10px 30px rgba(0, 0, 0, .35); }
+  #next small { font-size: 12px; font-weight: 900; color: var(--accent); }
+  #next strong { font-size: 22px; line-height: 1.35; }
+  #next .meta { font-size: 13px; color: var(--sub); font-weight: 700; }
+  #next .go { margin-top: 8px; background: var(--accent); color: #fff; border-radius: 14px; padding: 14px; font-size: 18px; font-weight: 900; text-align: center; }
+  #next.all { align-items: center; text-align: center; }
+  /* ミッション一覧 */
+  .phase { margin-top: 6px; }
+  .phase h2 { display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 900; margin-bottom: 8px; }
+  .phase h2 .ic { font-size: 20px; }
+  .phase h2 small { font-size: 12px; font-weight: 700; opacity: .65; }
+  .phase h2 .cnt { margin-left: auto; font-size: 13px; opacity: .8; }
+  .phase h2 .cnt.all { color: #7be0b5; opacity: 1; }
+  .ms { display: flex; flex-direction: column; gap: 8px; }
+  .m { display: flex; align-items: center; gap: 12px; background: rgba(255, 255, 255, .1); border-radius: 14px; padding: 12px 14px; text-align: left; width: 100%; }
+  .m .dot { width: 30px; height: 30px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, .4); flex: none; display: grid; place-items: center; font-size: 15px; font-weight: 900; }
+  .m.done .dot { background: var(--ok); border-color: var(--ok); }
+  .m.here { background: #fff; color: var(--ink); }
+  .m.here .dot { border-color: var(--accent); color: var(--accent); }
+  .m span { flex: 1; font-size: 15px; font-weight: 700; line-height: 1.35; }
+  .m small { font-size: 12px; opacity: .65; flex: none; }
+  .foot { font-size: 12px; opacity: .6; text-align: center; margin-top: 10px; }
+  .foot a { color: inherit; }
+  /* 運営向け(?admin) */
+  #admin { background: #fff; color: var(--ink); border-radius: 14px; padding: 14px; border: 3px dashed var(--accent); }
+  #admin b { display: block; margin-bottom: 4px; }
+  #admin p { font-size: 12px; color: var(--sub); margin-bottom: 6px; }
+  #admin div { display: flex; align-items: center; gap: 8px; padding: 7px 0; border-top: 1px solid var(--line); font-size: 13px; }
+  #admin div span { flex: 1; }
+  #admin button { background: var(--ink); color: #fff; font-size: 12px; font-weight: 700; padding: 7px 10px; border-radius: 8px; flex: none; }
+  #admin button.ok { background: var(--ok); }
+
+  /* ===== プレイ ===== */
+  #play { height: 100dvh; align-items: center; overflow: hidden; }
+  .pbar { width: 100%; max-width: 520px; height: 50px; flex: none; display: flex; align-items: center; gap: 10px; padding: 0 12px; padding-top: env(safe-area-inset-top); }
+  .pbar button { width: 38px; height: 38px; border-radius: 50%; background: rgba(255, 255, 255, .15); font-size: 18px; font-weight: 900; flex: none; }
+  .pbar button:disabled { opacity: .3; }
+  #steps { flex: 1; display: flex; gap: 4px; }
+  #steps i { flex: 1; height: 6px; border-radius: 99px; background: rgba(255, 255, 255, .2); }
+  #steps i.d { background: var(--accent); }
+  #steps i.c { background: #fff; }
+  #shot {
+    position: relative; flex: none; height: min(calc(100dvh - 50px - env(safe-area-inset-top)), calc(100vw * 1280 / 590)); aspect-ratio: 590 / 1280;
+    max-width: 100vw; overflow: hidden; background: rgba(255, 255, 255, .06); border-radius: 0; touch-action: none;
+  }
+  #shot img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; pointer-events: none; }
+  #shot.dim img { filter: brightness(.45) blur(1px); }
+  .box { position: absolute; border-radius: 10px; pointer-events: none; }
+  #target { outline: 4px solid var(--accent); outline-offset: 3px; display: none; animation: pulse 1s ease-in-out infinite; }
+  #target.on { display: block; }
+  #target.hit { display: block; outline-color: var(--ok); background: rgba(23, 166, 115, .28); animation: none; }
+  @keyframes pulse { 50% { box-shadow: 0 0 0 14px rgba(255, 138, 0, .35); } }
+  .look { outline: 4px dashed var(--blue); outline-offset: 4px; background: rgba(31, 139, 255, .08); pointer-events: auto; cursor: pointer; animation: blink 1.4s ease-in-out infinite; }
+  @keyframes blink { 50% { background: rgba(31, 139, 255, .22); } }
+  .look[data-label]::after, #goal[data-label]::after {
+    content: attr(data-label); position: absolute; left: -4px; bottom: calc(100% + 8px); white-space: nowrap;
+    font-size: 13px; font-weight: 900; color: #fff; background: var(--blue); padding: 3px 9px; border-radius: 8px;
+  }
+  .look.low[data-label]::after, #goal.low[data-label]::after { bottom: auto; top: calc(100% + 8px); }
+  #goal { outline: 4px solid var(--blue); outline-offset: 3px; display: none; }
+  #goal.on { display: block; }
+  #swipe { position: absolute; left: 50%; top: 60%; margin-left: -28px; font-size: 56px; display: none; pointer-events: none; animation: swipe 1.3s ease-in-out infinite; }
+  @keyframes swipe { 0% { transform: translateY(40px); opacity: 0 } 30% { opacity: 1 } 100% { transform: translateY(-120px); opacity: 0 } }
+  /* 指示(1〜2行だけ) */
+  #guide {
+    position: absolute; left: 10px; right: 10px; background: #fff; color: var(--ink); border-radius: 16px; padding: 12px 14px;
+    box-shadow: 0 0 0 3px rgba(20, 33, 61, .9), 0 8px 22px rgba(0, 0, 0, .45); z-index: 5;
+  }
+  #guide.top { top: 10px; } #guide.bottom { bottom: 10px; }
+  #guide .band { display: inline-block; font-size: 12px; font-weight: 900; color: #fff; background: var(--accent); border-radius: 6px; padding: 2px 8px; margin-bottom: 6px; }
+  #guide .band.buy { background: var(--warn); } #guide .band.sell { background: #1f6fe0; }
+  #guide b { display: block; font-size: 18px; line-height: 1.4; }
+  #guide p { font-size: 13px; color: var(--sub); margin-top: 4px; line-height: 1.5; }
+  #guide .ok { margin-top: 10px; width: 100%; background: var(--blue); color: #fff; font-weight: 900; font-size: 15px; padding: 10px; border-radius: 12px; }
+  /* 大きく見せる1枚(大事なこと・質問・本物のページを開く) */
+  #panel {
+    position: absolute; left: 14px; right: 14px; top: 50%; transform: translateY(-50%); background: #fff; color: var(--ink);
+    border-radius: 22px; padding: 22px 18px 18px; text-align: center; box-shadow: 0 16px 40px rgba(0, 0, 0, .5); z-index: 6; display: none;
+    animation: pop .28s cubic-bezier(.2, 1.4, .4, 1);
+  }
+  #panel.on { display: block; }
+  @keyframes pop { from { transform: translateY(-50%) scale(.85); opacity: 0 } }
+  #panel .ic { font-size: 56px; line-height: 1.1; }
+  #panel b { display: block; font-size: 21px; line-height: 1.45; margin-top: 8px; }
+  #panel p { font-size: 14px; color: var(--sub); margin-top: 6px; line-height: 1.5; }
+  #panel p.warn { color: var(--warn); font-weight: 900; }
+  #panel .btns { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
+  #panel .btns button { background: var(--ink); color: #fff; font-size: 19px; font-weight: 900; padding: 15px; border-radius: 14px; }
+  #panel .btns button small { display: block; font-size: 12px; opacity: .75; font-weight: 700; }
+  #panel .btns button.go { background: var(--accent); font-size: 20px; }
+  #toast {
+    position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%); background: var(--warn); color: #fff; font-weight: 900; font-size: 16px;
+    padding: 10px 16px; border-radius: 14px; max-width: 86%; text-align: center; z-index: 8; pointer-events: none; opacity: 0; transition: opacity .15s;
+  }
+  #toast.on { opacity: 1; }
+  #shot.shake { animation: shake .3s; }
+  @keyframes shake { 25% { transform: translateX(-6px) } 75% { transform: translateX(6px) } }
+  /* 注意(正解のあと・質問の答えのあと) */
+  #modal { position: fixed; inset: 0; background: rgba(8, 14, 34, .72); display: none; align-items: center; justify-content: center; padding: 24px; z-index: 20; }
+  #modal.on { display: flex; }
+  #modal > div { background: #fff; color: var(--ink); border-radius: 22px; padding: 22px 18px; width: 100%; max-width: 400px; text-align: center; animation: pop2 .28s cubic-bezier(.2, 1.4, .4, 1); }
+  @keyframes pop2 { from { transform: scale(.85); opacity: 0 } }
+  #modal em { display: block; font-style: normal; font-size: 19px; font-weight: 900; }
+  #modal p { font-size: 16px; line-height: 1.6; margin-top: 8px; white-space: pre-line; font-weight: 700; }
+  #modal button { margin-top: 16px; width: 100%; background: var(--ink); color: #fff; font-size: 17px; font-weight: 900; padding: 14px; border-radius: 14px; }
+
+  /* ===== クリア ===== */
+  #clear { max-width: 520px; margin: 0 auto; padding: calc(56px + env(safe-area-inset-top)) 20px 0; text-align: center; gap: 12px; }
+  #clear .big { font-size: 72px; animation: pop2 .5s cubic-bezier(.2, 1.4, .4, 1); }
+  #clear h2 { font-size: 28px; font-weight: 900; }
+  #clear .name { font-size: 16px; font-weight: 700; opacity: .85; }
+  #clear ul { list-style: none; text-align: left; display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+  #clear li { background: #fff; color: var(--ink); border-radius: 12px; padding: 11px 14px; font-size: 15px; font-weight: 700; line-height: 1.5; }
+  #clear li::before { content: '✔ '; color: var(--ok); }
+  #clear .acts { position: sticky; bottom: 0; margin: auto -20px 0; padding: 16px 20px calc(18px + env(safe-area-inset-bottom)); background: linear-gradient(transparent, var(--bg2) 25%); display: flex; flex-direction: column; gap: 10px; }
+  #clear .acts .go { background: var(--accent); color: #fff; font-size: 18px; font-weight: 900; padding: 16px; border-radius: 14px; }
+  #clear .acts .go small { display: block; font-size: 13px; font-weight: 700; opacity: .9; }
+  #clear .acts .sub { background: rgba(255, 255, 255, .15); color: #fff; font-weight: 900; padding: 13px; border-radius: 14px; }
+  #confetti { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 30; }
+  #confetti i { position: absolute; top: -14px; width: 9px; height: 15px; border-radius: 2px; animation: fall 1.9s ease-in forwards; }
+  @keyframes fall { to { transform: translateY(110vh) rotate(560deg); } }
+</style>
+</head>
+<body>
+
+<section id="home" class="view on">
+  <div class="top">
+    <h1>ポイ活ナビ<small>2</small></h1>
+    <div id="device"><button data-d="iphone">iPhone</button><button data-d="android">Android</button></div>
+  </div>
+  <div class="meter"><b id="count"></b><div class="bar"><i id="meter"></i></div></div>
+  <button id="next"></button>
+  <section id="admin" hidden></section>
+  <div id="list"></div>
+  <p class="foot">実際の画面をさわって練習します。練習中に申し込みは行われません。<br><a href="../">旧版はこちら</a></p>
+</section>
+
+<section id="play" class="view">
+  <div class="pbar">
+    <button id="quit" aria-label="やめる">✕</button>
+    <button id="prev" aria-label="ひとつ前に戻る">‹</button>
+    <div id="steps"></div>
+  </div>
+  <div id="shot">
+    <img id="img" alt="">
+    <div id="marks"></div>
+    <div id="goal" class="box"></div>
+    <div id="target" class="box"></div>
+    <div id="swipe">👆</div>
+    <div id="guide"></div>
+    <div id="panel"></div>
+    <div id="toast"></div>
+  </div>
+</section>
+
+<section id="clear" class="view">
+  <div class="big">🎉</div>
+  <h2>ミッションクリア</h2>
+  <p class="name" id="clearName"></p>
+  <ul id="points"></ul>
+  <div class="acts">
+    <button class="go" id="goNext"></button>
+    <button class="sub" id="goHome">ホームに戻る</button>
+  </div>
+</section>
+
+<div id="modal"><div><em id="mTitle"></em><p id="mText"></p><button id="mOk">わかりました</button></div></div>
+<div id="confetti"></div>
+
+<script src="missions.js"></script>
+<script src="../safari-bars.js"></script>
+<script>
+  const $ = id => document.getElementById(id);
+  const shot = $('shot'), img = $('img'), target = $('target'), guide = $('guide'), panel = $('panel'), toast = $('toast');
+  const IMG = name => `../img/${name}.jpg`;
+  const SEQ = (s, k) => `../img/seq/${s.seq[0]}-${String(k + 1).padStart(2, '0')}.jpg`;
+  const pos = ([x, y, w, h]) => `left:${x / 5.9}%;top:${y / 12.8}%;width:${w / 5.9}%;height:${h / 12.8}%`;
+  const place = (el, r) => { el.style.cssText = pos(r); };
+
+  // ---- 保存(この版だけの名前で) ----
+  const KEY = 'nv2-';
+  const store = { get: k => { try { return localStorage.getItem(KEY + k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(KEY + k, v); } catch {} } };
+  const isDone = id => store.get('done-' + id) === '1';
+  const device = () => store.get('device') || (/android/i.test(navigator.userAgent || '') ? 'android' : 'iphone');
+
+  // ---- ?m=ID(LINEから直接そのミッションへ) / ?admin(運営向けのURL一覧) ----
+  const params = new URLSearchParams(location.search);
+  const only = params.get('m') ? params.get('m').split(',') : null;
+  const visible = () => MISSIONS.filter(m => (!m.device || m.device === device()) && (!only || only.includes(m.id)));
+
+  // Androidの人には、Safari を Chrome と言い換え、android の差し替えを使う
+  const swap = v => typeof v === 'string' ? v.replace(/Safari/g, 'Chrome')
+    : Array.isArray(v) ? v.map(swap) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, swap(x)])) : v;
+  const forDevice = m => device() === 'android' ? swap({ ...m, steps: m.steps.map(s => ({ ...s, ...s.android })) }) : m;
+  const minutes = m => Math.max(1, Math.round(m.steps.length * 12 / 60));
+
+  // ===== ホーム =====
+  function home() {
+    show('home');
+    document.querySelectorAll('#device button').forEach(b => b.classList.toggle('on', b.dataset.d === device()));
+    const list = visible(), done = list.filter(m => isDone(m.id)).length, next = list.find(m => !isDone(m.id));
+    $('count').innerHTML = `<em>${done}</em> / ${list.length} クリア`;
+    $('meter').style.width = (list.length ? done / list.length * 100 : 0) + '%';
+    const n = $('next');
+    n.className = next ? '' : 'all';
+    n.dataset.id = next ? next.id : '';
+    n.innerHTML = next
+      ? `<small>${done ? '次のミッション' : 'まずはここから'}</small><strong>${forDevice(next).title}</strong><span class="meta">⏱ 約${minutes(next)}分</span><span class="go">▶ はじめる</span>`
+      : `<strong>🎉 ぜんぶクリア</strong><span class="meta">おつかれさまでした</span>`;
+    $('list').innerHTML = PHASES.map(p => {
+      const ms = list.filter(m => m.phase === p.id);
+      if (!ms.length) return '';
+      const got = ms.filter(m => isDone(m.id)).length;
+      return `<div class="phase"><h2><span class="ic">${p.icon}</span>${p.name}<small>${p.desc}</small><span class="cnt ${got === ms.length ? 'all' : ''}">${got}/${ms.length}</span></h2><div class="ms">` +
+        ms.map(m => `<button class="m ${isDone(m.id) ? 'done' : ''} ${next && m.id === next.id ? 'here' : ''}" data-id="${m.id}"><i class="dot">${isDone(m.id) ? '✓' : ''}</i><span>${forDevice(m).title}</span><small>約${minutes(m)}分</small></button>`).join('') +
+        `</div></div>`;
+    }).join('');
+    renderAdmin();
+  }
+  function renderAdmin() {
+    const box = $('admin');
+    box.hidden = !params.has('admin');
+    if (box.hidden) return;
+    const base = location.origin + location.pathname;
+    const prep = MISSIONS.filter(m => m.phase === 'prep').map(m => m.id);
+    const rows = [{ name: 'スマホの準備（iPhone・Android共通）', ids: prep }, ...MISSIONS.map(m => ({ name: m.title + (m.device ? `（${m.device === 'android' ? 'Android' : 'iPhone'}）` : ''), ids: [m.id] }))];
+    box.innerHTML = '<b>運営向け：ミッションのURL</b><p>LINEに貼るURLです。1つだけのURLは、開くとすぐミッションが始まります。</p>' +
+      rows.map(r => `<div><span>${r.name}</span><button data-url="${base}?m=${r.ids.join(',')}">URLをコピー</button></div>`).join('');
+  }
+  $('admin').addEventListener('click', e => {
+    const b = e.target.closest('button[data-url]'); if (!b) return;
+    const ok = () => { b.textContent = 'コピーしました'; b.classList.add('ok'); setTimeout(() => { b.textContent = 'URLをコピー'; b.classList.remove('ok'); }, 1500); };
+    (navigator.clipboard ? navigator.clipboard.writeText(b.dataset.url) : Promise.reject()).then(ok, () => prompt('このURLをコピーしてください', b.dataset.url));
+  });
+  $('next').onclick = () => { if ($('next').dataset.id) start($('next').dataset.id); };
+  $('list').addEventListener('click', e => { const b = e.target.closest('.m'); if (b) start(b.dataset.id); });
+  document.querySelectorAll('#device button').forEach(b => b.onclick = () => { store.set('device', b.dataset.d); home(); });
+
+  function show(id) { document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === id)); window.scrollTo(0, 0); }
+
+  // ===== プレイ =====
+  let mission, si, history, busy, version = 0, scrollP = 0, misses = 0;
+  function start(id) {
+    version++;
+    mission = forDevice(MISSIONS.find(m => m.id === id));
+    si = 0; history = [];
+    mission.steps.forEach(s => {
+      if (s.img) new Image().src = IMG(s.img);
+      if (s.after) new Image().src = IMG(s.after);
+      if (s.seq) for (let k = 0; k < s.seq[1]; k++) new Image().src = SEQ(s, k);
+    });
+    $('steps').innerHTML = mission.steps.map(() => '<i></i>').join('');
+    show('play');
+    step();
+  }
+
+  function setImg(src, name) {
+    img.src = src;
+    const bars = device() === 'android' && typeof SAFARI_BARS !== 'undefined' && SAFARI_BARS[name];
+    img.style.clipPath = bars ? `inset(${bars[0] / 12.8}% 0 ${(1280 - bars[1]) / 12.8}% 0)` : '';
+  }
+
+  function step() {
+    const s = mission.steps[si];
+    busy = false; misses = 0; scrollP = 0;
+    $('prev').disabled = !history.length;
+    [...$('steps').children].forEach((d, k) => d.className = k < si ? 'd' : k === si ? 'c' : '');
+    // 画面をリセット
+    target.className = 'box'; $('goal').className = 'box'; $('marks').innerHTML = ''; $('swipe').style.display = 'none';
+    guide.style.display = 'none'; panel.className = ''; toast.classList.remove('on'); shot.classList.remove('dim');
+    img.hidden = !(s.seq || s.img);
+    if (s.seq) setImg(SEQ(s, 0), s.seq[0]); else if (s.img) setImg(IMG(s.img), s.img); else { img.removeAttribute('src'); img.style.clipPath = ''; }
+
+    if (s.type === 'tap') {
+      place(target, s.rect); target.classList.add('on');
+      showGuide(s, s.rect);
+    } else if (s.type === 'look') {
+      $('marks').innerHTML = s.marks.map((r, k) => `<div class="box look${r[1] < 70 ? ' low' : ''}" data-k="${k}"${k === 0 && s.label ? ` data-label="${s.label}"` : ''} style="${pos(r)}"></div>`).join('');
+      showGuide(s, s.marks[0], true);
+    } else if (s.type === 'scroll') {
+      $('swipe').style.display = 'block';
+      showGuide(s, null, false, 'top');
+      updateScroll();
+    } else {
+      shot.classList.toggle('dim', !img.hidden);
+      showPanel(s);
+    }
+  }
+
+  // 指示は押す場所と重ならない側に出す
+  function showGuide(s, r, withOk = false, side) {
+    const band = s.banner ? `<span class="band ${s.tone || ''}">${s.banner}</span>` : '';
+    guide.innerHTML = band + `<b>${s.text}</b>` + (s.sub ? `<p>${s.sub}</p>` : '') + (withOk ? '<button class="ok" data-ok>✓ 確認した</button>' : '');
+    guide.className = side || (r && r[1] + r[3] / 2 > 600 ? 'top' : 'bottom');
+    guide.style.display = 'block';
+  }
+
+  function showPanel(s) {
+    let html = '';
+    if (s.type === 'point') {
+      html = `<div class="ic">${s.icon}</div><b>${s.text}</b>${s.sub ? `<p>${s.sub}</p>` : ''}<div class="btns"><button data-ok>わかった</button></div>`;
+    } else if (s.type === 'open') {
+      const inApp = /\bLine\/|FBAN|FBAV|Instagram|MicroMessenger/i.test(navigator.userAgent || '');
+      html = `<div class="ic">🌐</div><b>${s.text}</b>${s.sub ? `<p>${s.sub}</p>` : ''}` +
+        (inApp ? '<p class="warn">LINEなどのアプリの中で開いています。このページをSafariで開き直してください。</p>' : '') +
+        `<div class="btns"><button class="go" data-open>▶ 続ける</button></div>`;
+    } else if (s.type === 'ask') {
+      html = `<div class="ic">🙋</div><b>${s.text}</b><div class="btns">` +
+        s.choices.map((c, k) => `<button data-c="${k}">${c.label}${c.note ? `<small>${c.note}</small>` : ''}</button>`).join('') + '</div>';
+    }
+    panel.innerHTML = html;
+    panel.className = 'on';
+  }
+
+  // ---- 正解したら次へ(押した後の画像 → 注意 → 次) ----
+  function correct(after) {
+    const s = mission.steps[si]; busy = true;
+    const v = version, later = (fn, ms) => setTimeout(() => { if (v === version) fn(); }, ms);
+    target.classList.add('hit');
+    navigator.vibrate?.(15);
+    const go = () => s.warn ? modal('⚠️ 大事なこと', s.warn, advance) : advance();
+    if (after) { later(() => { setImg(IMG(after), after); target.className = 'box'; }, 300); later(go, 1100); }
+    else later(go, s.type === 'tap' || s.type === 'scroll' ? 450 : 0);
+  }
+  function advance() { history.push(si); si++; si < mission.steps.length ? step() : finish(); }
+  function goTo(k) { history.push(si); si = k; step(); }
+  function finish() {
+    store.set('done-' + mission.id, '1');
+    show('clear');
+    $('clearName').textContent = mission.title;
+    $('points').innerHTML = (mission.points || []).map(p => `<li>${p}</li>`).join('');
+    const list = visible(), nx = list.find(m => !isDone(m.id));
+    $('goNext').style.display = nx ? '' : 'none';
+    if (nx) { $('goNext').dataset.id = nx.id; $('goNext').innerHTML = `▶ 次のミッションへ<small>${forDevice(nx).title}</small>`; }
+    const colors = ['#ff8a00', '#17a673', '#1f8bff', '#e5263a', '#ffd400'];
+    $('confetti').innerHTML = Array.from({ length: 30 }, (_, k) => `<i style="left:${(k * 37) % 100}%;background:${colors[k % 5]};animation-delay:${(k % 7) * .08}s"></i>`).join('');
+    setTimeout(() => { $('confetti').innerHTML = ''; }, 2600);
+  }
+  $('goNext').onclick = () => start($('goNext').dataset.id);
+  $('goHome').onclick = home;
+  $('quit').onclick = () => { version++; home(); };
+  $('prev').onclick = () => { if (!history.length) return; version++; si = history.pop(); step(); };
+
+  function modal(title, text, then) {
+    $('mTitle').textContent = title; $('mText').textContent = text; $('modal').classList.add('on');
+    $('mOk').onclick = () => { $('modal').classList.remove('on'); then && then(); };
+  }
+  function miss(msg) {
+    misses++;
+    navigator.vibrate?.(60);
+    shot.classList.remove('shake'); void shot.offsetWidth; shot.classList.add('shake');
+    toast.textContent = msg; toast.classList.add('on');
+    clearTimeout(miss.t); miss.t = setTimeout(() => toast.classList.remove('on'), 1500);
+  }
+
+  // ---- 説明の板(質問・本物のページ・大事なこと) ----
+  panel.addEventListener('click', e => {
+    if (busy) return;
+    const s = mission.steps[si], b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.ok !== undefined) { busy = true; return s.warn ? modal('⚠️ 大事なこと', s.warn, advance) : advance(); }
+    if (b.dataset.open !== undefined) { window.open?.(s.url, '_blank'); busy = true; return advance(); }
+    if (b.dataset.c !== undefined) {
+      const c = s.choices[b.dataset.c];
+      const go = () => {
+        if (c.go === 'end') return finish();
+        if (c.go === 'back') { let k = si - 1; while (k > 0 && mission.steps[k].type !== 'open') k--; return goTo(Math.max(k, 0)); }
+        advance();
+      };
+      busy = true;
+      return c.say ? modal(c.title || '', c.say, go) : go();
+    }
+  });
+  guide.addEventListener('click', e => { if (!busy && e.target.closest('[data-ok]')) correct(); });
+
+  // ---- 画面へのタップとスワイプ ----
+  const SLACK = 14;
+  const inside = ([x, y, w, h], px, py, pad = 0) => px >= x - pad && px <= x + w + pad && py >= y - pad && py <= y + h + pad;
+  let down = null;
+  shot.addEventListener('pointerdown', e => {
+    if (busy || e.target.closest('#guide, #panel')) return;
+    down = { x: e.clientX, y: e.clientY, last: e.clientY, moved: 0 };
+  });
+  shot.addEventListener('pointermove', e => {
+    if (!down || busy || mission.steps[si].type !== 'scroll') return;
+    down.moved += Math.abs(e.clientY - down.last);
+    scrollBy(down.last - e.clientY); down.last = e.clientY;
+  });
+  shot.addEventListener('pointerup', e => {
+    if (!down || busy) return (down = null);
+    const moved = down.moved + Math.abs(e.clientX - down.x) + Math.abs(e.clientY - down.y); down = null;
+    if (moved > 18) return;
+    const s = mission.steps[si], r = shot.getBoundingClientRect();
+    const px = (e.clientX - r.left) / r.width * 590, py = (e.clientY - r.top) / r.height * 1280;
+    if (s.type === 'look') { if (e.target.closest('.look')) correct(); return; }
+    if (s.type === 'scroll') {
+      const t = scrollTarget();
+      if (t && inside(t, px, py, SLACK)) return correct(s.after);
+      return miss('上にスワイプしてください');
+    }
+    if (s.type !== 'tap') return;
+    if (inside(s.rect, px, py) || (s.zone && inside(s.zone, px, py))) return correct(s.after);
+    const trap = (s.traps || []).find(t => inside(t.rect, px, py));
+    if (trap) return miss(trap.msg);
+    if (inside(s.rect, px, py, SLACK)) return correct(s.after);
+    miss(misses ? '光っている場所をタップ' : 'そこではありません');
+  });
+  shot.addEventListener('wheel', e => { if (!busy && mission.steps[si].type === 'scroll') scrollBy(e.deltaY); });
+
+  const frameOf = s => Math.round(scrollP * (s.seq[1] - 1)) + 1;
+  function scrollTarget() {
+    const s = mission.steps[si]; if (s.type !== 'scroll' || !s.target) return null;
+    const f = frameOf(s), y = s.target.ys[f - 1];
+    return f >= s.target.from && y != null ? [s.target.rect[0], y, s.target.rect[2], s.target.rect[3]] : null;
+  }
+  function scrollBy(dy) {
+    const s = mission.steps[si];
+    scrollP = Math.min(1, Math.max(0, scrollP + dy / (shot.clientHeight * (s.len || 1.5))));
+    setImg(SEQ(s, frameOf(s) - 1), s.seq[0]);
+    updateScroll();
+  }
+  function updateScroll() {
+    const s = mission.steps[si], t = scrollTarget(), g = $('goal');
+    target.classList.toggle('on', Boolean(t)); if (t) place(target, t), target.classList.add('on');
+    if (s.target) $('swipe').style.display = t ? 'none' : 'block';
+    if (s.goal) {
+      const y = s.goal.ys[frameOf(s) - 1];
+      g.className = 'box' + (y != null ? ' on' : '') + (y != null && y < 70 ? ' low' : '');
+      if (y != null) { place(g, [s.goal.x, y, s.goal.w, s.goal.h]); g.classList.add('on'); if (s.goal.label) g.dataset.label = s.goal.label; else delete g.dataset.label; }
+      if ((y != null || scrollP >= 1) && !busy) { $('swipe').style.display = 'none'; busy = true; const v = version; setTimeout(() => { if (v === version) advance(); }, 700); }
+    }
+  }
+
+  // ---- 開いたとき ----
+  if (only && only.length === 1 && visible().length === 1) start(only[0]); else home();
+  window.__nav = { start, step, get si() { return si; }, get mission() { return mission; }, correct, advance };
+</script>
+</body>
+</html>
