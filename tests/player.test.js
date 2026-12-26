@@ -229,6 +229,19 @@ for (let i = 0; i < count; i++) {
   run('si = 1; step()'); tap(steps[1].rect); node('prev').onclick(); flush(); assert.equal(run('si'), 0);
   console.log('PASS back button returns to the previous step');
 }
+// 運営向け: ?admin を付けたときだけ、ステージごとのURLをコピーする欄を出す(非表示のステージは出さない)
+{
+  run('home()'); assert.equal(node('admin').hidden, true);
+  ctx.location.search = '?admin'; ctx.location.origin = 'https://example.test'; ctx.location.pathname = '/app/';
+  run('home()');
+  const html = node('admin').innerHTML;
+  assert.equal(node('admin').hidden, false);
+  assert.match(html, /data-url="https:\/\/example\.test\/app\/\?only=safari,tracking,relay,android"/);
+  assert.match(html, /\?only=hapitas-register"/);
+  assert.doesNotMatch(html, /only=browser-flow/);
+  ctx.location.search = ''; run('home()'); assert.equal(node('admin').hidden, true);
+  console.log('PASS admin panel lists a URL for each stage');
+}
 // 対象外の答えを選ぶと、案内のあとステージを終える(そのあとの手順は出さない)
 {
   const k = run(`STAGES.find(s => s.id === 'unext-flow').steps.findIndex(s => s.choices?.some(c => c.end))`);

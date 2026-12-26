@@ -31,6 +31,14 @@
   /* 続きから */
   #resume { text-align: left; line-height: 1.4; }
   #resume small { display: block; font-size: 13px; opacity: .9; }
+  /* 運営向け(?admin を付けて開いたときだけ): ステージごとのURLをコピーする */
+  #admin { background: #fff; color: var(--ink); border-radius: 14px; padding: 14px 16px; border: 3px dashed var(--accent); }
+  #admin b { display: block; font-size: 16px; margin-bottom: 4px; }
+  #admin p { font-size: 13px; color: #55607a; opacity: 1; margin-bottom: 8px; }
+  #admin div { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 14px; }
+  #admin div span { flex: 1; line-height: 1.4; }
+  #admin button { flex: none; background: var(--ink); color: #fff; font-size: 13px; font-weight: 700; padding: 8px 10px; border-radius: 8px; }
+  #admin button.ok { background: var(--ok); }
   .stage span { display: block; font-size: 14px; color: #55607a; margin-top: 4px; }
   .stage i { display: block; font-style: normal; margin-top: 10px; font-size: 14px; color: var(--ok); }
   .stage i.none { color: #55607a; }
@@ -197,6 +205,7 @@
   <div id="device">お使いのスマホ<button data-d="iphone">iPhone</button><button data-d="android">Android</button></div>
   <div id="done"></div>
   <button class="wide" id="resume" hidden></button>
+  <section id="admin" hidden></section>
   <div id="stages" style="display:flex; flex-direction:column; gap:14px"></div>
 </section>
 
@@ -318,8 +327,33 @@
       $('resume').dataset.i = STAGES.indexOf(todo);
       $('resume').innerHTML = `▶ ${n ? '続きから' : 'はじめる'}<small>${forDevice(todo).title}</small>`;
     }
+    renderAdmin();
     show('home');
   }
+
+  // 運営向け: URLの最後に ?admin を付けて開くと、ステージごとの「そのステージだけを開くURL」をコピーできる
+  const isAdmin = () => new URLSearchParams(location.search).has('admin');
+  function renderAdmin() {
+    const box = $('admin');
+    box.hidden = !isAdmin();
+    if (box.hidden) return;
+    const base = location.origin + location.pathname;
+    const prep = STAGES.filter(s => !s.hidden && s.area === 0).map(s => s.id);
+    const rows = [
+      ...(prep.length > 1 ? [{ name: '準備編（iPhone・Android共通。開いた人の機種のステージだけ出ます）', ids: prep }] : []),
+      ...STAGES.filter(s => !s.hidden).map(s => ({ name: s.title + (s.device === 'android' ? '（Androidのみ）' : s.device ? '（iPhoneのみ）' : ''), ids: [s.id] })),
+    ];
+    box.innerHTML = `<b>運営向け：ステージのURL</b><p>LINEで案内するときに貼るURLです。コピーしたURLを開くと、そのステージだけが表示されます。</p>` +
+      rows.map(r => `<div><span>${r.name}</span><button data-url="${base}?only=${r.ids.join(',')}">URLをコピー</button></div>`).join('');
+  }
+  $('admin').addEventListener('click', e => {
+    const b = e.target.closest?.('button[data-url]');
+    if (!b) return;
+    const url = b.dataset.url;
+    const done = () => { b.textContent = 'コピーしました'; b.classList.add('ok'); setTimeout(() => { b.textContent = 'URLをコピー'; b.classList.remove('ok'); }, 1500); };
+    const fallback = () => { try { const t = document.createElement('textarea'); t.value = url; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); done(); } catch { prompt('このURLをコピーしてください', url); } };
+    try { navigator.clipboard ? navigator.clipboard.writeText(url).then(done, fallback) : fallback(); } catch { fallback(); }
+  });
 
   function start(i) {
     playVersion++;
