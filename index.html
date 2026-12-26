@@ -118,15 +118,6 @@
   .mark.bare { outline: none; }
   .mark.below[data-label]::after { bottom: auto; top: calc(100% + 6px); }
   #target.hit { display: block; outline-color: var(--ok); background: rgba(23, 166, 115, .25); }
-  /* 押す場所の横に出す吹き出し(読まなくても、目が押す場所へ行くように) */
-  #target.hint::after {
-    content: '👆 ここをタップ'; position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(100% + 8px); white-space: nowrap;
-    font-size: 13px; font-weight: 900; color: #fff; background: var(--accent); padding: 3px 10px; border-radius: 999px; box-shadow: 0 1px 4px rgba(0, 0, 0, .45);
-  }
-  #target.hint.below::after { bottom: auto; top: calc(100% + 8px); }
-  /* 画面の端の近くでは、吹き出しが画面からはみ出さないよう端にそろえる */
-  #target.hint.edge-l::after { left: 0; transform: none; }
-  #target.hint.edge-r::after { left: auto; right: 0; transform: none; }
   @keyframes pulse { 50% { box-shadow: 0 0 0 12px rgba(255, 138, 0, .3) } }
   /* 上にスワイプの案内 */
   #swipe { position: absolute; left: 50%; top: 62%; font-size: 54px; margin-left: -27px; display: none; pointer-events: none; animation: swipe 1.3s ease-in-out infinite; }
@@ -457,7 +448,7 @@
   function avoidBoxes(s) {
     const rects = [...(s.marks || []), ...(s.alts || []), ...(s.rect ? [s.rect] : [])];
     if (!rects.length) return;
-    const labeled = Boolean(s.marks?.length || s.rect); // 確認の枠・押す場所には札(吹き出し)が付くので、その分も避ける
+    const labeled = Boolean(s.marks?.length); // 確認の枠には札が付くので、札の分も避ける
     const H = shot.clientHeight, f = 1280 / H, m = 6 * f;
     // 札は枠の上に出すのが基本。入らないときは札を枠の下に回す
     for (const below of [false, true]) for (const compact of [card.classList.contains('compact'), true]) {
@@ -515,13 +506,8 @@
 
   function updateTarget() {
     const rect = activeRect();
-    const s = stage.steps[si];
-    const below = target.classList.contains('below') && s.type === 'tap';
-    // 吹き出しの真上に押し間違えやすい場所(traps)があるときは、そこを隠さないよう吹き出しを下に出す
-    const ngAbove = rect && s.type === 'tap' && (s.traps || []).some(({ rect: [tx, ty, tw, th] }) =>
-      tx < rect[0] + rect[2] && rect[0] < tx + tw && ty < rect[1] && ty + th > rect[1] - 60);
-    target.className = (rect && stage.guide && s.guide !== false ? 'hint' : '') + (rect && (rect[1] < 60 || below || ngAbove) ? ' below' : '') +
-      (rect ? ((rect[0] + rect[2] / 2) < 130 ? ' edge-l' : (rect[0] + rect[2] / 2) > 460 ? ' edge-r' : '') : '');
+    const below = target.classList.contains('below') && stage.steps[si].type === 'tap';
+    target.className = (rect && stage.guide && stage.steps[si].guide !== false ? 'hint' : '') + (rect && (rect[1] < 60 || below) ? ' below' : '');
     // スクロールの場面: タップする場所が見えたら、スクロールを促す指マークは消す
     if (stage.steps[si].type === 'scroll' && !busy) $('swipe').style.display = rect ? 'none' : 'block';
     if (rect) {

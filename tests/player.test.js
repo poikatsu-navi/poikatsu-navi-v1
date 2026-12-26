@@ -242,15 +242,6 @@ for (let i = 0; i < count; i++) {
   ctx.location.search = ''; run('home()'); assert.equal(node('admin').hidden, true);
   console.log('PASS admin panel lists a URL for each stage');
 }
-// 押す場所には吹き出しを付ける(画面の端では端にそろえる)
-{
-  run(`start(STAGES.findIndex(s => s.id === 'safari')); si = 1; step()`);
-  assert.doesNotMatch(node('marks').innerHTML, /mark ng/);
-  assert.match(node('target').className, /hint/); assert.match(node('target').className, /edge-l/);
-  run(`start(STAGES.findIndex(s => s.id === 'moppy-register')); si = stage.steps.findIndex(s => s.img === 'mp-top'); step()`);
-  assert.match(node('target').className, /below/); // 真上にNGの枠があるので、吹き出しは下に出す
-  console.log('PASS tap bubble');
-}
 // 対象外の答えを選ぶと、案内のあとステージを終える(そのあとの手順は出さない)
 {
   const k = run(`STAGES.find(s => s.id === 'unext-flow').steps.findIndex(s => s.choices?.some(c => c.end))`);
